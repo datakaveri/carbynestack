@@ -30,9 +30,10 @@ releases:
         secret: {{ env "TLS_SECRET_NAME" | default "" | quote }}
     - discovery:
         image:
-          registry: {{ env "DISCOVERY_IMAGE_REGISTRY" | default "ghcr.io" }}
-          repository: {{ env "DISCOVERY_IMAGE_REPOSITORY" | default "carbynestack/ephemeral/discovery" }}
+          registry: {{ env "DISCOVERY_IMAGE_REGISTRY" | default "docker.io" }}
+          repository: {{ env "DISCOVERY_IMAGE_REPOSITORY" | default "rohithvaidya/discovery" }}
           tag: {{ env "DISCOVERY_IMAGE_TAG" | default "0.3.1" }}
+          pullPolicy: Always
           {{ if env "IMAGE_PULL_SECRET" }}
           pullSecrets:
             - {{ env "IMAGE_PULL_SECRET" }}
@@ -46,9 +47,10 @@ releases:
         {{- end }}
     - ephemeral:
         image:
-          registry: {{ env "EPHEMERAL_IMAGE_REGISTRY" | default "ghcr.io" }}
-          repository: {{ env "EPHEMERAL_IMAGE_REPOSITORY" | default "carbynestack/ephemeral/ephemeral" }}
+          registry: {{ env "EPHEMERAL_IMAGE_REGISTRY" | default "docker.io" }}
+          repository: {{ env "EPHEMERAL_IMAGE_REPOSITORY" | default "rohithvaidya/ephemeral" }}
           tag: {{ env "EPHEMERAL_IMAGE_TAG" | default "0.3.1" }}
+          pullPolicy: Always
           {{ if env "IMAGE_PULL_SECRET" }}
           pullSecrets:
             - {{ env "IMAGE_PULL_SECRET" }}
@@ -59,6 +61,13 @@ releases:
             cpu: {{ env "EPHEMERAL_RESOURCES_REQUESTS_CPU" | default "100m" }}
         minScale: 1
         programIdentifier: "ephemeral-generic"
+        nodeSelector:
+          workload: dataprocessing
+        tolerations:
+          - key: workload
+            operator: Equal
+            value: dataprocessing
+            effect: NoSchedule
         authUserIdField: "email"
         amphora:
           host: {{ requiredEnv "RELEASE_NAME" }}-amphora:10000
@@ -73,11 +82,11 @@ releases:
         discovery:
           host: {{ requiredEnv "RELEASE_NAME" }}-ephemeral-discovery
           port: 8080
-          connectTimeout: "60s"
+          connectTimeout: "120s"
         playerId: {{ requiredEnv "PLAYER_ID" }}
-        networkEstablishTimeout: "60s"
+        networkEstablishTimeout: "200s"
         player:
-          stateTimeout: {{ env "EPHEMERAL_PLAYER_STATE_TIMEOUT" | default "60s" }}
+          stateTimeout: {{ env "EPHEMERAL_PLAYER_STATE_TIMEOUT" | default "600s" }}
           computationTimeout: {{ env "EPHEMERAL_PLAYER_COMPUTATION_TIMEOUT" | default "600s" }}
         spdz:
           prime: {{ env "SPDZ_PRIME" | default "198766463529478683931867765928436695041" | quote }}
@@ -105,3 +114,4 @@ releases:
           pullSecrets:
             - {{ env "IMAGE_PULL_SECRET" }}
           {{ end }}
+

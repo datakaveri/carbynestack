@@ -27,9 +27,10 @@ releases:
   - castor:
       noSslValidation: {{ env "NO_SSL_VALIDATION" | default false }}
       image:
-        registry: {{ env "CASTOR_IMAGE_REGISTRY" | default "ghcr.io" }}
-        repository: {{ env "CASTOR_IMAGE_REPOSITORY" | default "carbynestack/castor-service" }}
+        registry: {{ env "CASTOR_IMAGE_REGISTRY" | default "docker.io" }}
+        repository: {{ env "CASTOR_IMAGE_REPOSITORY" | default "rohithvaidya/castor-service" }}
         tag: {{ env "CASTOR_IMAGE_TAG" | default "0.3.0" }}
+        pullPolicy: Always
         {{ if env "IMAGE_PULL_SECRET" }}
         pullSecrets:
           - {{ env "IMAGE_PULL_SECRET" }}
@@ -54,3 +55,4 @@ releases:
   - service:
       type: ClusterIP
       annotations:
+

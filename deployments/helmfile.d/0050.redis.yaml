@@ -28,3 +28,7 @@ releases:
           persistence:
             enabled: {{ env "REDIS_PERSISTENCE_ENABLED" | default true }}
             size: {{ env "REDIS_PERSISTENCE_SIZE" | default "1Gi" }}
+        image:
+          repository: bitnamilegacy/redis
+          tag: 8.2.1-debian-12-r0
+
