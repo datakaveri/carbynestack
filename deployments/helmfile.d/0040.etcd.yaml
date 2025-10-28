@@ -30,3 +30,7 @@ releases:
       - auth:
           rbac:
             create: false
+      - image:
+         repository: bitnamilegacy/etcd
+         tag: 3.6.4-debian-12-r4
+
